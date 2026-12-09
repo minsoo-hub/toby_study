@@ -13,18 +13,19 @@ import com.example.splearn.domain.Member;
 import com.example.splearn.domain.MemberRegisterRequest;
 import com.example.splearn.domain.MemberStatus;
 
+import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import jakarta.validation.ConstraintViolationException;
 
 @Transactional
 @SpringBootTest
 @Import(SplearnTestConfiguration.class)
-public record MemberRegisterTest(MemberRegister memberRegister) {
+public record MemberRegisterTest(MemberRegister memberRegister, EntityManager entityManager) {
 	@Test
 	void register() {
 		Member member = memberRegister.register(createMemberRegisterRequest());
 
-		assertThat(member.getId()).isEqualTo(1L);
+		assertThat(member.getId()).isNotNull();
 		assertThat(member.getStatus()).isEqualTo(MemberStatus.PENDING);
 	}
 
@@ -37,7 +38,19 @@ public record MemberRegisterTest(MemberRegister memberRegister) {
 	}
 
 	@Test
-	void memberRegisterFail() {
+	void activate() {
+		Member member = memberRegister.register(createMemberRegisterRequest());
+		entityManager.flush();
+		entityManager.clear();
+
+		member = memberRegister.activate(member.getId());
+		entityManager.flush();
+
+		assertThat(member.getStatus()).isEqualTo(MemberStatus.ACTIVE);
+	}
+
+	@Test
+	void memberRegisterRequestFail() {
 		extracted(new MemberRegisterRequest("naminsoo1020@naver.com", "soo", "longlongsecret"));
 		extracted(new MemberRegisterRequest("naminsoo1020@naver.com", "Minsoo____________________________", "longsecret"));
 		extracted(new MemberRegisterRequest("naminsoo102.com", "Minsoo", "secret"));
