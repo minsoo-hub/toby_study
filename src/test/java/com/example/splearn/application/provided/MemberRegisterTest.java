@@ -20,7 +20,7 @@ import jakarta.validation.ConstraintViolationException;
 @Transactional
 @SpringBootTest
 @Import(SplearnTestConfiguration.class)
-public record MemberRegisterTest(MemberRegister memberRegister, EntityManager entityManager) {
+record MemberRegisterTest(MemberRegister memberRegister, EntityManager entityManager) {
 	@Test
 	void register() {
 		Member member = memberRegister.register(createMemberRegisterRequest());
@@ -31,7 +31,7 @@ public record MemberRegisterTest(MemberRegister memberRegister, EntityManager en
 
 	@Test
 	void duplicateEmailFail() {
-		Member member = memberRegister.register(createMemberRegisterRequest());
+		memberRegister.register(createMemberRegisterRequest());
 
 		assertThatThrownBy(() -> memberRegister.register(createMemberRegisterRequest()))
 			.isInstanceOf(DuplicateEmailException.class);
@@ -51,12 +51,12 @@ public record MemberRegisterTest(MemberRegister memberRegister, EntityManager en
 
 	@Test
 	void memberRegisterRequestFail() {
-		extracted(new MemberRegisterRequest("naminsoo1020@naver.com", "soo", "longlongsecret"));
-		extracted(new MemberRegisterRequest("naminsoo1020@naver.com", "Minsoo____________________________", "longsecret"));
-		extracted(new MemberRegisterRequest("naminsoo102.com", "Minsoo", "secret"));
+		checkValidation(new MemberRegisterRequest("naminsoo1020@naver.com", "soo", "longlongsecret"));
+		checkValidation(new MemberRegisterRequest("naminsoo1020@naver.com", "Minsoo____________________________", "longsecret"));
+		checkValidation(new MemberRegisterRequest("naminsoo102.com", "Minsoo", "secret"));
 	}
 
-	private void extracted(MemberRegisterRequest invalid) {
+	private void checkValidation(MemberRegisterRequest invalid) {
 		assertThatThrownBy(() -> memberRegister.register(invalid))
 			.isInstanceOf(ConstraintViolationException.class);
 	}
